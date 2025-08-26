@@ -1,0 +1,64 @@
+#variables
+@baseUrl = http://localhost:37000/dev/
+@apiBaseurl = {{baseUrl}}api/v1/
+@token = YWRtaW4.NjNhZDgyZWQ0NzlkOTc1YjA1ZjVmMTIwNjdmYzI5Mzc.aQHXhA657mfb5YoK138p3Lmi5gUz30mwyPY92DGUyoY.MTc1NTMzOTI2NA.V1ZkU2RHRlhORDA5UGs1cVRtaGFSR2Q1V2xkUk1FNTZiR3RQVkdNeFdXcEJNVnBxVm0xTlZFbDNUbXBrYlZsNlNUVk5lbU05.eyJpZCI6MSwidXNlcm5hbWUiOiJhZG1pbiIsInBhc3N3b3JkIjoiNjNhZDgyZWQ0NzlkOTc1YjA1ZjVmMTIwNjdmYzI5MzciLCJhcGlrZXkiOiJXVmRTZEdGWE5EMDlQazVxVG1oYVJHZDVXbGRSTUU1NmJHdFBWR014V1dwQk1WcHFWbTFOVkVsM1RtcGtiVmw2U1RWTmVtTTkiLCJhY2Nlc3MiOltdLCJtb2RpZnkiOltdLCJvd24iOltdfQ
+###
+# Initialize database Tables
+GET {{baseUrl}}core/db/initdb.php?page_direct=&credentials[username]=pssladmin&credentials[password]=pssladmin
+
+###
+# Initialize database Tables for specific module
+GET {{baseUrl}}core/db/initdb.php?page_direct=&credentials[username]=pssladmin&credentials[password]=pssladmin&module=schoolregister
+
+###
+#Login Request
+POST {{baseUrl}}api/admin/login
+Content-Type: application/x-www-form-urlencoded
+
+username=admin&password=admin
+
+###
+POST {{apiBaseurl}}accounts/?action=
+XClient: admin:admin
+Authorization: Bearer {{token}}
+
+###
+POST {{apiBaseurl}}schoolregister/?action=viewstudents
+Content-Type: application/json
+XClient: admin:admin
+Authorization: Bearer {{token}}
+
+{
+    "updatedat":"2025-08-16 09:10:12",
+    
+    "columns":[
+        {"data":"id", "name":"id", "searchable":true, "orderable":true, "visible":false},
+        {"data":"fullname", "name":"fullname", "searchable":true, "orderable":true, "visible":true,"search":{"value":"admin"}},
+        {"data":"email", "name":"email", "searchable":true, "orderable":true, "visible":true},
+        {"data":"username", "name":"username", "searchable":true, "orderable":true, "visible":true},
+        {"data":"mobile", "name":"mobile", "searchable":true, "orderable":true, "visible":true},
+        {"data":"incollege", "name":"incollege", "searchable":false, "orderable":false, "visible":false},
+        {"data":"publishresults", "name":"publishresults", "searchable":false, "orderable":false, "visible":false}
+    ]
+}
+
+###
+POST {{apiBaseurl}}schoolregister/?action=addstudent
+Content-Type: application/json
+XClient: admin:admin
+Authorization: Bearer {{token}}
+
+{
+    "KACTION": "create",
+    "fullname": "Test Student",
+    "email": "teststudent@localhost.com",
+    "password": "teststudent",
+    "username": "teststudent",
+    "mobile": "1234567890",
+    "incollege": "1",
+    "publishresults": "0"
+}
+
+###
+te
+

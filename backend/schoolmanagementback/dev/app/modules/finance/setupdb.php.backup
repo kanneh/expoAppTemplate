@@ -1,0 +1,67 @@
+<?php
+$db = new PDO("mysql:host=127.0.0.1;port=3307;dbname=appdb","appuser","apppassword");
+
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+
+$db->exec("DROP TABLE IF EXISTS `pl_sections`");
+$db->exec("DROP TABLE IF EXISTS `sub_accounts`");
+$db->exec("DROP TABLE IF EXISTS `prim_accounts`");
+$db->exec("DROP VIEW IF EXISTS `vsub_accounts`");
+
+$db->exec("CREATE TABLE `prim_accounts` (
+	`id` INT(10) NOT NULL AUTO_INCREMENT,
+	`title` VARCHAR(200) NULL DEFAULT NULL,
+	PRIMARY KEY (`id`) USING BTREE
+)");
+$db->exec("INSERT INTO prim_accounts (title) VALUES ('Assets')");
+$db->exec("INSERT INTO prim_accounts (title) VALUES ('Liabilities')");
+$db->exec("INSERT INTO prim_accounts (title) VALUES ('Equity')");
+$db->exec("INSERT INTO prim_accounts (title) VALUES ('Revenue')");
+$db->exec("INSERT INTO prim_accounts (title) VALUES ('Expenses')");
+$db->exec("INSERT INTO prim_accounts (title) VALUES ('Dividends')");
+$db->exec("INSERT INTO prim_accounts (title) VALUES ('Others')");
+
+$db->exec("CREATE TABLE `sub_accounts` (
+	`id` INT(10) NOT NULL AUTO_INCREMENT,
+	`title` VARCHAR(200) NULL DEFAULT NULL,
+	`prim` INT(10) NULL DEFAULT NULL,
+	`report_on` VARCHAR(45) NULL DEFAULT NULL,
+	PRIMARY KEY (`id`) USING BTREE,
+	INDEX `fk_sub_accounts_prim_idx` (`prim`) USING BTREE,
+	CONSTRAINT `fk_sub_accounts_prim` FOREIGN KEY (`prim`) REFERENCES `prim_accounts` (`id`) ON UPDATE NO ACTION ON DELETE NO ACTION
+)");
+
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Fixed Assets',1,'Balance Sheet')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Current Assets',1,'Balance Sheet')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Current Liabilities',2,'Balance Sheet')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Long Term Liabilities',2,'Balance Sheet')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Equity',3,'Balance Sheet')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Revenue',4,'P&L(Income Statement)')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Expenses',5,'P&L(Income Statement)')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Dividends',6,'P&L(Income Statement)')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Others P&L',7,'P&L(Income Statement)')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Accounts Receivable',1,'Balance Sheet')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Inventory',1,'Balance Sheet')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Accounts Payable',2,'Balance Sheet')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Plants & Machinery',1,'Balance Sheet')");
+$db->exec("INSERT INTO sub_accounts (title,prim,report_on) VALUES ('Depreciation',5,'P&L(Income Statement)')");
+
+$db->exec("CREATE TABLE `pl_sections` (
+	`id` INT(10) NOT NULL AUTO_INCREMENT,
+	`title` VARCHAR(200) NULL DEFAULT NULL,
+	PRIMARY KEY (`id`) USING BTREE
+)");
+
+$db->exec("INSERT INTO pl_sections (title) VALUES ('Sales')");
+$db->exec("INSERT INTO pl_sections (title) VALUES ('Cost of Sold')");
+$db->exec("INSERT INTO pl_sections (title) VALUES ('Operating Expenses')");
+$db->exec("INSERT INTO pl_sections (title) VALUES ('Taxes')");
+
+$db->exec("CREATE VIEW vsub_accounts AS
+select `s`.`id` AS `id`,`s`.`title` AS `title`,`p`.`title` AS `prime`,`p`.`id` AS `prim`,`s`.`report_on` AS `report_on` from (`sub_accounts` `s` left join `prim_accounts` `p` on((`s`.`prim` = `p`.`id`)))");
+
+// $db->exec("CREATE VIEW vaccounts AS
+// select `a`.`id` AS `id`,`a`.`title` AS `title`,(case when (`a`.`oncf` = 1) then 'Operations' when (`a`.`oncf` = 2) then 'Investing' when (`a`.`oncf` = 3) then 'Financing' end) AS `oncfds`,(case when (`a`.`cfdr` = 1) then 'Positive' when (`a`.`cfdr` = 2) then 'Negative' end) AS `cfdrds`,`a`.`oncf` AS `oncf`,`a`.`cfdr` AS `cfdr`,`s`.`title` AS `category`,`s`.`id` AS `sub`,`p`.`title` AS `type`,`s`.`report_on` AS `reporton`,`pl`.`title` AS `plsection`,`pl`.`id` AS `pl_sect` from (((`accounts` `a` left join `sub_accounts` `s` on((`a`.`sub` = `s`.`id`))) left join `prim_accounts` `p` on((`s`.`prim` = `p`.`id`))) left join `pl_sections` `pl` on((`a`.`pl_sect` = `pl`.`id`)))");
+
+
